@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { loginUser } from '../../services/authService';
 import '../../styles/global.css';
 
 const Login = () => {
@@ -10,32 +11,23 @@ const Login = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    let dbUsers = JSON.parse(localStorage.getItem("system_users_db")) || [];
-    let matchedUser = dbUsers.find(u => u.email === formData.email && u.role === formData.role);
-
-    if (!matchedUser) {
-      matchedUser = {
-        name: formData.email.split('@')[0],
-        email: formData.email,
-        role: formData.role
-      };
-      dbUsers.push(matchedUser);
-      localStorage.setItem("system_users_db", JSON.stringify(dbUsers));
-    }
-
-    localStorage.setItem("token", "active_mock_jwt_session_key");
-    localStorage.setItem("role", matchedUser.role);
-    localStorage.setItem("user", JSON.stringify(matchedUser));
-
-    if (matchedUser.role === 'admin') {
-      navigate('/admin-dashboard');
-    } else if (matchedUser.role === 'agent') {
-      navigate('/agent-dashboard');
-    } else {
-      navigate('/user-dashboard');
+    try {
+      const data = await loginUser(formData);
+      if (data.token) {
+        alert("Login Successful!");
+        if (data.user.role === 'admin') {
+          navigate('/admin-dashboard');
+        } else if (data.user.role === 'agent') {
+          navigate('/agent-dashboard');
+        } else {
+          navigate('/user-dashboard');
+        }
+      }
+    } catch (error) {
+      console.error(error);
+      alert(error.response?.data?.message || "Invalid Email, Password, or Role selection.");
     }
   };
 

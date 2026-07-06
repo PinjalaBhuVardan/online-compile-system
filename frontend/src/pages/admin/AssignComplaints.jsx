@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getComplaints, assignComplaint } from "../../services/complaintService";
+import { getAllUsers } from "../../services/authService";
 import '../../styles/global.css';
 
 function AssignComplaints() {
@@ -19,13 +20,7 @@ function AssignComplaints() {
             const data = await getComplaints();
             setComplaints(data || []);
 
-            let dbUsers = JSON.parse(localStorage.getItem("system_users_db")) || [
-                { name: "Ravi Kumar", role: "agent" },
-                { name: "Suresh", role: "agent" },
-                { name: "Priya", role: "agent" },
-                { name: "Anjali", role: "agent" }
-            ];
-
+            const dbUsers = await getAllUsers();
             const activeAgents = dbUsers.filter(u => u.role === "agent").map(u => u.name);
             setAgents(activeAgents);
         } catch (error) {
